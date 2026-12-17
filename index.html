@@ -82,9 +82,9 @@
   .wrap { max-width:var(--wrap); margin:0 auto; padding:0 24px; }
   section { padding:110px 0 0; }
   .num { font:600 12.5px/1 var(--sans); letter-spacing:.3em; color:var(--teal-d); text-transform:uppercase; }
-  h2 { font:400 clamp(30px, 4.2vw, 48px)/1.12 var(--serif); margin:14px 0 22px; letter-spacing:-.012em; max-width:22ch; }
+  h2 { font:400 clamp(28px, 3.4vw, 42px)/1.15 var(--serif); margin:14px 0 20px; letter-spacing:-.012em; text-wrap:balance; }
   h2 em { color:var(--violet-d); }
-  .lead { font:italic 400 clamp(19px, 2vw, 23px)/1.55 var(--serif); color:#2c3242; max-width:820px; margin:0 0 18px; }
+  .lead { font:italic 400 clamp(18px, 1.75vw, 21px)/1.6 var(--serif); color:#2c3242; margin:0 0 18px; text-wrap:pretty; }
   figure { margin:30px 0 0; }
   figure img { width:100%; display:block; border-radius:18px; background:#fff; box-shadow:0 18px 50px rgba(29,34,48,.10); }
   figcaption { color:var(--sub); font:italic 15px/1.5 var(--serif); margin:14px auto 0; text-align:center; max-width:78ch; }
@@ -221,8 +221,8 @@
       <p class="lead">Give a frontier VLM a top-down map and two types of tools. It decides when to perceive, when to move with tools, and when to act directly, with no task-specific modules and no navigation training.</p>
       <div class="tools">
         <div class="tool per"><h3>Perception</h3><p>Look around, or search every past frame for an object and put candidates on the map.</p><span class="chip">observe()</span><span class="chip">detect(obj)</span></div>
-        <div class="tool mov"><h3>Movement</h3><p>Drive to a waypoint, a frontier of the unknown, or a detected object.</p><span class="chip">move_to_waypoint</span><span class="chip">move_to_frontier</span><span class="chip">move_to_object</span></div>
-        <div class="tool pri"><h3>Primitives</h3><p>Fine control when the goal is right there, and the decision to stop.</p><span class="chip">action(…)</span><span class="chip">stop()</span></div>
+        <div class="tool mov"><h3>Movement</h3><p>Drive to a waypoint, a frontier of the unknown, or a detected object.</p><span class="chip">move_to_waypoint(id)</span><span class="chip">move_to_frontier(id)</span><span class="chip">move_to_object(id)</span></div>
+        <div class="tool pri"><h3>Primitives</h3><p>Fine control when the goal is right there, and the decision to stop.</p><span class="chip">action(a, …)</span><span class="chip">stop()</span></div>
       </div>
       <figure>
         <img src="static/images/harness.jpg" alt="ATHENA overview: task description, VLM agent, perception tools, movement tools, top-down map and tool-call history" loading="lazy">
@@ -238,11 +238,7 @@
     <h2 class="reveal">The same harness runs on a Unitree G1 humanoid.</h2>
     <p class="lead reveal">Asked to find the orange trash can, it looks around first, heads through the door, rules out the blue and black bins, detects two candidates, walks up to the closer one and stops.</p>
     <div class="clip reveal"><video data-auto src="static/videos/real_run.mp4" poster="static/images/real_run.jpg" muted loop playsinline preload="none" aria-label="Real-robot run: the G1 searches for the orange trash can"></video></div>
-    <div class="steps reveal"><b class="p">observe</b>→<b class="m">move_to_frontier</b>→<b class="p">detect</b>→<b class="m">move_to_object</b>→<b class="a">stop</b>&nbsp; five tool calls, Claude Opus 5.5</div>
-    <figure class="reveal">
-      <img src="static/images/real.jpg" alt="ATHENA deployed on a Unitree G1 humanoid searching for the orange trash can" loading="lazy">
-      <figcaption>The whole run at a glance: observe, explore, detect, approach, and stop at the orange trash can.</figcaption>
-    </figure>
+    <div class="steps reveal"><b class="p">observe()</b>→<b class="m">move_to_frontier(F1)</b>→<b class="p">detect(trash can)</b>→<b class="m">move_to_object(O1)</b>→<b class="a">stop()</b>&nbsp; five tool calls, Claude Opus 5.5</div>
   </div>
 </section>
 
@@ -257,21 +253,21 @@
         <div class="txt"><div class="k">Object search · HM3D ObjectNav v2</div>
           <h3>“Find a bed.”</h3>
           <div class="meta">Picks one of five frontiers, then the one bed candidate · SPL 0.81</div>
-          <div class="steps"><b class="p">observe</b>→<b class="m">move_to_frontier</b>→<b class="p">detect</b>→<b class="m">move_to_object</b>→<b class="a">stop</b></div></div>
+          <div class="steps"><b class="p">observe()</b>→<b class="m">move_to_frontier(F5)</b>→<b class="p">detect(bed)</b>→<b class="m">move_to_object(O1)</b>→<b class="a">stop()</b></div></div>
       </article>
       <article class="ep reveal">
         <video data-auto src="static/videos/ovon.mp4" poster="static/images/ovon.jpg" muted loop playsinline preload="none" aria-label="HM3D-OVON episode: find a picture"></video>
         <div class="txt"><div class="k">Open-vocabulary search · HM3D-OVON</div>
           <h3>“Find a picture.”</h3>
           <div class="meta">Four tool calls · SPL 0.86</div>
-          <div class="steps"><b class="p">observe</b>→<b class="p">detect</b>→<b class="m">move_to_object</b>→<b class="a">stop</b></div></div>
+          <div class="steps"><b class="p">observe()</b>→<b class="p">detect(picture)</b>→<b class="m">move_to_object(O2)</b>→<b class="a">stop()</b></div></div>
       </article>
       <article class="ep reveal">
         <video data-auto src="static/videos/iin.mp4" poster="static/images/iin.jpg" muted loop playsinline preload="none" aria-label="Instance-ImageNav episode: the plant in the photo"></video>
         <div class="txt"><div class="k">Image goal · Instance-ImageNav</div>
           <h3>“The plant in this photo &mdash; this exact one.”</h3>
           <div class="meta">62 steps · SPL 0.93</div>
-          <div class="steps"><b class="p">observe</b>→<b class="m">waypoints</b>→<b class="p">observe</b>→<b class="p">detect</b>→<b class="m">move_to_object</b>→<b class="a">stop</b></div></div>
+          <div class="steps"><b class="p">observe()</b>→<b class="m">move_to_waypoint(W5)</b>→<b class="m">move_to_waypoint(W4)</b>→<b class="p">observe()</b>→<b class="m">move_to_waypoint(W5)</b>→<b class="p">detect(plant)</b>→<b class="m">move_to_object(O1)</b>→<b class="a">stop()</b></div></div>
       </article>
       <article class="ep reveal">
         <video data-auto src="static/videos/goat.mp4" poster="static/images/goat.jpg" muted loop playsinline preload="none" aria-label="GOAT-Bench episode: Christmas tree, nightstand, refrigerator"></video>
