@@ -129,6 +129,15 @@
   .stat b { display:block; font:800 clamp(34px, 4.4vw, 48px)/1.05 var(--sans); letter-spacing:-.02em;
             background:linear-gradient(90deg, var(--violet-d), var(--teal-d)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .stat span { color:var(--sub); font-size:14px; }
+  /* results kept compact: small stats beside a modest chart */
+  .res { display:grid; grid-template-columns:minmax(220px, 300px) minmax(0, 560px); gap:40px; align-items:center; justify-content:start; margin-top:6px; }
+  .stats.mini { grid-template-columns:1fr 1fr; gap:18px 22px; margin:0; text-align:left; }
+  .stats.mini .stat b { font-size:28px; }
+  .stats.mini .stat span { font-size:13px; line-height:1.35; display:block; margin-top:2px; }
+  figure.radar { margin:0; }
+  figure.radar img { border-radius:12px; box-shadow:0 0 0 1px rgba(29,34,48,.07); }
+  figure.radar figcaption { font-size:13px; margin-top:8px; text-align:left; }
+  @media (max-width:820px) { .res { grid-template-columns:1fr; gap:22px; } }
   .finds { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:30px; counter-reset:f; }
   .find { position:relative; border-radius:18px; padding:58px 22px 22px; background:var(--paper2); box-shadow:0 0 0 1px rgba(29,34,48,.06), 0 12px 32px -18px rgba(29,34,48,.25); }
   .find::before { counter-increment:f; content:"0" counter(f); position:absolute; top:20px; left:22px; font:600 12.5px/1 var(--sans); letter-spacing:.2em; color:var(--teal-d); }
@@ -284,16 +293,18 @@
   <div class="wrap">
     <div class="num">04 &nbsp;— &nbsp;Results</div>
     <h2>Ahead of prior agentic harnesses across six benchmarks.</h2>
-    <div class="stats">
-      <div class="stat"><b>6</b><span>benchmarks</span></div>
-      <div class="stat"><b>4</b><span>task families</span></div>
-      <div class="stat"><b>86.0%</b><span>SR on R2R-CE (GPT-6-Astra)</span></div>
-      <div class="stat"><b>0</b><span>task-specific modules or training</span></div>
+    <div class="res">
+      <div class="stats mini">
+        <div class="stat"><b>6</b><span>benchmarks</span></div>
+        <div class="stat"><b>4</b><span>task families</span></div>
+        <div class="stat"><b>86.0%</b><span>SR on R2R-CE (GPT-6-Astra)</span></div>
+        <div class="stat"><b>0</b><span>task-specific modules or training</span></div>
+      </div>
+      <figure class="radar">
+        <img src="static/images/results_radar.png" alt="Success rates on six benchmarks for GPT-6-Astra and Claude Opus 5: ATHENA versus MIP, SuperNav and NavHarness" loading="lazy">
+        <figcaption>Success rate with GPT-6-Astra and Claude Opus 5: ATHENA (red) against MIP, SuperNav and NavHarness.</figcaption>
+      </figure>
     </div>
-    <figure>
-      <img src="static/images/results_radar.png" alt="Success rates on six benchmarks for GPT-6-Astra and Claude Opus 5: ATHENA versus MIP, SuperNav and NavHarness" loading="lazy">
-      <figcaption>Success rate on six benchmarks with GPT-6-Astra and Claude Opus 5: ATHENA (red) against MIP, SuperNav and NavHarness.</figcaption>
-    </figure>
   </div>
 </section>
 
