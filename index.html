@@ -9,182 +9,19 @@
 <meta property="og:title" content="ATHENA: A Task-agnostic Harness for Embodied Navigation Agents">
 <meta property="og:description" content="One minimal harness, two tool types, every navigation task. From simulation to a Unitree G1 humanoid.">
 <meta property="og:url" content="https://miicheyang.github.io/athena-nav/">
-<meta property="og:image" content="https://miicheyang.github.io/athena-nav/static/images/promo_poster.jpg">
+<meta property="og:image" content="https://miicheyang.github.io/athena-nav/static/images/athena-opening.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e111b">
-<link rel="icon" type="image/png" href="static/images/favicon.png">
+<meta name="theme-color" content="#faf8f1">
+<link rel="icon" type="image/svg+xml" href="static/images/compass.svg">
 <link rel="apple-touch-icon" href="static/images/apple-touch-icon.png">
-<style>
-  :root {
-    --night:#0e111b; --night2:#161b2c; --card:#1d2236; --paper:#f7f4ee; --paper2:#fffdf9; --ink:#1d2230; --sub:#5d6475; --mut:#9aa2b6;
-    --violet:#9b8bc4; --violet-d:#7A6A96; --teal:#5fa89f; --teal-d:#467F78; --gold:#f2c94c; --coral:#e0715e;
-    --serif: "Iowan Old Style", "New York", ui-serif, Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
-    --ease: cubic-bezier(.16, 1, .3, 1);
-    --wrap: 1120px;
-  }
-  * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; scroll-padding-top:64px; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.7 var(--sans); -webkit-font-smoothing:antialiased; }
-  a { color:inherit; }
-  img, video { max-width:100%; }
-  :focus-visible { outline:2px solid var(--teal); outline-offset:3px; border-radius:6px; }
-  .skip { position:absolute; left:-999px; top:8px; z-index:100; background:#fff; color:#000; padding:8px 14px; border-radius:8px; }
-  .skip:focus { left:12px; }
-
-  /* ---------- top bar ---------- */
-  .bar { position:fixed; inset:0 0 auto 0; z-index:50; height:56px; display:flex; align-items:center; gap:22px; padding:0 clamp(16px, 3vw, 40px);
-         color:#e9ecf4; transition:background .35s var(--ease), box-shadow .35s var(--ease); }
-  .bar.solid { background:rgba(14,17,27,.82); backdrop-filter:saturate(1.4) blur(14px); -webkit-backdrop-filter:saturate(1.4) blur(14px);
-               box-shadow:0 1px 0 rgba(255,255,255,.06); }
-  .bar .brand { display:flex; align-items:center; text-decoration:none; opacity:0; transform:translateY(-4px); transition:opacity .35s, transform .35s var(--ease); }
-  .bar.solid .brand { opacity:1; transform:none; }
-  .bar .brand img { height:22px; display:block; }
-  .bar nav { margin-left:auto; display:flex; gap:4px; flex-wrap:nowrap; }
-  .bar nav a { font:500 13.5px/1 var(--sans); color:rgba(233,236,244,.72); text-decoration:none; padding:8px 10px; border-radius:999px; white-space:nowrap; transition:color .2s, background .2s; }
-  .bar nav a:hover, .bar nav a.on { color:#fff; background:rgba(255,255,255,.08); }
-  .bar nav a span { color:var(--teal); margin-right:4px; font-variant-numeric:tabular-nums; }
-  .bar .cta { font:600 13.5px/1 var(--sans); padding:9px 16px; border-radius:999px; background:#f1f2f7; color:#151a28; text-decoration:none; white-space:nowrap; }
-  .bar .cta.soon { opacity:.8; cursor:default; }
-  @media (max-width:980px) { .bar nav { display:none; } .bar .cta { margin-left:auto; } }
-
-  /* ---------- hero ---------- */
-  .hero { position:relative; overflow:hidden; color:#eef0f6; padding:128px 24px 236px; text-align:center;
-          background: radial-gradient(1200px 600px at 50% 30%, #1f2540 0%, var(--night) 65%); }
-  .hero svg.map { position:absolute; inset:0; width:100%; height:100%; opacity:.55; }
-  .hero .inner { position:relative; max-width:1000px; margin:0 auto; }
-  .eyebrow { font:600 12.5px/1 var(--sans); letter-spacing:.32em; text-transform:uppercase; color:var(--mut); }
-  .hero h1 { margin:24px auto 4px; }
-  .hero h1 img { display:block; width:min(470px, 72vw); margin:0 auto; filter:drop-shadow(0 0 28px rgba(155,139,196,.25)); }
-  .hero .subtitle { font:italic 400 clamp(23px, 2.9vw, 34px)/1.3 var(--serif); color:#e8eaf2; margin:8px 0 28px; }
-  .buttons { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:0 0 28px; }
-  .btn { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:0 18px; border-radius:999px; font:600 14.5px/1 var(--sans);
-         text-decoration:none; color:#eef0f6; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06);
-         backdrop-filter:blur(6px); transition:background .25s, border-color .25s, transform .25s var(--ease); }
-  .btn:hover { background:rgba(255,255,255,.13); border-color:rgba(255,255,255,.34); transform:translateY(-1px); }
-  .btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .btn.soon { opacity:.6; cursor:default; } .btn.soon:hover { transform:none; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.22); }
-  .btn small { font-weight:500; opacity:.75; }
-  .authors { font-size:17px; color:#e4e7f0; max-width:820px; margin:0 auto; }
-  .authors span { display:inline-block; margin:2px 9px; }
-  .authors sup, .affil sup { color:var(--teal); font-size:.68em; margin-left:1px; }
-  .affil { color:var(--mut); font-size:15px; margin-top:10px; }
-  .affil span { margin:0 10px; }
-  .note { color:#7f879c; font-size:13px; margin-top:4px; }
-
-  .film { position:relative; max-width:1040px; margin:-170px auto 0; padding:0 24px; z-index:2; scroll-margin-top:80px; }
-  .film .frame { border-radius:20px; overflow:hidden; background:#000;
-                 box-shadow:0 30px 80px rgba(14,17,27,.45), 0 0 0 1px rgba(255,255,255,.06), 0 0 120px rgba(155,139,196,.25); }
-  .film video { width:100%; display:block; aspect-ratio:16/9; }
-  .film .cap { text-align:center; color:var(--sub); font:italic 15px/1.5 var(--serif); margin-top:14px; }
-
-  /* ---------- sections ---------- */
-  .wrap { max-width:var(--wrap); margin:0 auto; padding:0 24px; }
-  section { padding:110px 0 0; }
-  .num { font:600 12.5px/1 var(--sans); letter-spacing:.3em; color:var(--teal-d); text-transform:uppercase; }
-  h2 { font:400 clamp(28px, 3.4vw, 42px)/1.15 var(--serif); margin:14px 0 20px; letter-spacing:-.012em; text-wrap:balance; }
-  h2 em { color:var(--violet-d); }
-  .lead { font:italic 400 clamp(18px, 1.75vw, 21px)/1.6 var(--serif); color:#2c3242; margin:0 0 18px; text-wrap:pretty; }
-  figure { margin:30px 0 0; }
-  figure img { width:100%; display:block; border-radius:18px; background:#fff; box-shadow:0 18px 50px rgba(29,34,48,.10); }
-  figcaption { color:var(--sub); font:italic 15px/1.5 var(--serif); margin:14px auto 0; text-align:center; }
-
-  .tools { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:34px; }
-  .tool { border-radius:18px; padding:22px 22px 18px; background:var(--paper2); box-shadow:0 0 0 1px rgba(29,34,48,.06), 0 12px 32px -18px rgba(29,34,48,.25); }
-  .tool h3 { margin:0 0 4px; font:700 12.5px/1 var(--sans); letter-spacing:.26em; text-transform:uppercase; }
-  .tool p { margin:10px 0 14px; color:var(--sub); font-size:15px; line-height:1.55; }
-  .chip { display:inline-block; font:600 13px/1 var(--mono); padding:8px 11px; border-radius:9px; margin:0 6px 6px 0; color:#fff; }
-  .per h3 { color:var(--violet-d); } .per .chip { background:var(--violet-d); }
-  .mov h3 { color:var(--teal-d); } .mov .chip { background:var(--teal-d); }
-  .pri h3 { color:#a76821; } .pri .chip { background:var(--gold); color:#51340e; }
-
-  /* ---------- dark band ---------- */
-  .band { margin-top:120px; padding:110px 0 120px; color:#e9ecf4;
-          background: radial-gradient(900px 500px at 15% 0%, rgba(155,139,196,.18), transparent 60%),
-                      radial-gradient(900px 500px at 90% 100%, rgba(95,168,159,.16), transparent 60%), var(--night); }
-  .band .num { color:var(--teal); }
-  .band h2 { color:#f1f2f7; }
-  .band .lead { color:#c3c8d6; }
-  .clip { margin:34px 0 0; border-radius:20px; overflow:hidden; background:#000; box-shadow:0 24px 70px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06); }
-  .clip video { width:100%; display:block; aspect-ratio:16/9; }
-  .band figcaption { color:#9aa2b6; }
-  .band figure img { background:#0b0e16; box-shadow:0 0 0 1px rgba(255,255,255,.06); }
-  .steps { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:22px 0 0; color:#7f879c; font-size:13px; }
-  .steps b { font:600 12.5px/1 var(--mono); padding:7px 9px; border-radius:7px; color:#fff; }
-  .p { background:var(--violet-d); } .m { background:var(--teal-d); } .a { background:var(--gold); color:#51340e !important; }
-
-  /* ---------- episodes ---------- */
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:38px; }
-  .ep { border-radius:18px; overflow:hidden; background:var(--card); color:#e9ecf4; box-shadow:0 20px 60px -20px rgba(14,17,27,.55); transition:transform .4s var(--ease), box-shadow .4s var(--ease); }
-  .ep:hover { transform:translateY(-4px); box-shadow:0 30px 70px -22px rgba(14,17,27,.65); }
-  .ep video { width:100%; display:block; aspect-ratio:16/9; background:#0b0e16; }
-  .ep .txt { padding:16px 20px 20px; }
-  .ep .k { font:700 11.5px/1 var(--sans); letter-spacing:.26em; text-transform:uppercase; color:var(--violet); }
-  .ep h3 { margin:9px 0 4px; font:400 22px/1.3 var(--serif); color:#f3f4f8; }
-  .ep .meta { color:var(--mut); font-size:14.5px; }
-  .ep .steps { margin-top:12px; }
-
-  /* ---------- results / findings ---------- */
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0 6px; text-align:center; }
-  .stat b { display:block; font:800 clamp(34px, 4.4vw, 48px)/1.05 var(--sans); letter-spacing:-.02em;
-            background:linear-gradient(90deg, var(--violet-d), var(--teal-d)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .stat span { color:var(--sub); font-size:14px; }
-  /* results: two small radars stacked on the left, the three findings on the right */
-  .rf { display:grid; grid-template-columns:minmax(0, 290px) minmax(0, 1fr); gap:44px; align-items:stretch; margin-top:10px; }
-  figure.radar { margin:0; display:flex; flex-direction:column; justify-content:center; }
-  .radar-svg { display:block; width:100%; height:auto; overflow:visible; }
-  .radar-svg + .radar-svg { margin-top:10px; }
-  .radar-svg .rm { font:600 11.5px var(--sans); letter-spacing:.2em; text-transform:uppercase; fill:#7f879c; }
-  .radar-svg .ra { font:600 13px var(--sans); fill:#5d6475; }
-  .radar-svg .rv { font:700 14.5px var(--sans); fill:#1d2230; font-variant-numeric:tabular-nums; }
-  .radar-svg polygon[class^="s-"]:not(.s-ours) { transition:stroke-width .2s, opacity .2s; }
-  .radar-svg polygon[class^="s-"]:not(.s-ours):hover { stroke-width:2.6; }
-  .legend { display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; margin:12px 0 0 18px; font:500 13px/1.3 var(--sans); color:#5d6475; }
-  .legend span { display:flex; align-items:center; gap:7px; white-space:nowrap; }
-  .legend svg { width:26px; height:10px; flex:none; }
-  .legend b { color:#1d2230; font-weight:700; }
-  figure.radar figcaption { font-size:12.5px; margin:6px 2px 0; text-align:left; }
-  .rf .finds { display:flex; flex-direction:column; gap:16px; margin-top:0; }
-  .rf .find { flex:1; display:flex; flex-direction:column; justify-content:center; padding:20px 26px; }
-  .rf .find::before { position:static; display:block; margin:0 0 8px; }
-  .rf .find h3 { font-size:24px; margin-bottom:8px; }
-  .rf .find p { font-size:16.5px; }
-  @media (max-width:820px) { .rf { grid-template-columns:1fr; gap:26px; } figure.radar { max-width:320px; margin:0 auto; } }
-  .finds { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; margin-top:30px; counter-reset:f; }
-  .find { position:relative; border-radius:18px; padding:58px 22px 22px; background:var(--paper2); box-shadow:0 0 0 1px rgba(29,34,48,.06), 0 12px 32px -18px rgba(29,34,48,.25); }
-  .find::before { counter-increment:f; content:"0" counter(f); position:absolute; top:20px; left:22px; font:600 12.5px/1 var(--sans); letter-spacing:.2em; color:var(--teal-d); }
-  .find h3 { margin:0 0 8px; font:400 21px/1.3 var(--serif); }
-  .find p { margin:0; color:var(--sub); font-size:15px; line-height:1.55; }
-
-  .bib { position:relative; }
-  pre { background:var(--night); color:#d9dde8; border-radius:18px; padding:24px 26px; font:13.5px/1.65 var(--mono); overflow-x:auto; margin:0; }
-  .copy { position:absolute; top:14px; right:14px; min-height:34px; padding:0 14px; border-radius:999px; border:1px solid rgba(255,255,255,.2);
-          background:rgba(255,255,255,.06); color:#eef0f6; font:600 13px/1 var(--sans); cursor:pointer; }
-  .copy:hover { background:rgba(255,255,255,.14); }
-  footer { margin-top:120px; padding:54px 24px; text-align:center; color:var(--mut); background:var(--night); font-size:14px; letter-spacing:.06em; }
-  footer img { height:20px; opacity:.85; display:block; margin:0 auto 14px; }
-
-  /* reveal on scroll */
-  .reveal { opacity:0; transform:translateY(26px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
-  .reveal.on { opacity:1; transform:none; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .reveal { opacity:1; transform:none; transition:none; } .hero svg * { animation:none !important; } }
-  @media (max-width:820px) { .grid, .tools, .finds { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(2,1fr); } .hero { padding:110px 20px 190px; } section { padding-top:84px; } .band { margin-top:90px; padding:84px 0 90px; } }
-
-  /* animated map backdrop */
-  .trail { fill:none; stroke:var(--teal); stroke-width:3; stroke-linecap:round; stroke-dasharray:1400; stroke-dashoffset:1400; animation:draw 9s ease-in-out infinite; filter:drop-shadow(0 0 6px rgba(95,168,159,.7)); }
-  .trail.b { stroke:var(--violet); animation-delay:-4.5s; filter:drop-shadow(0 0 6px rgba(155,139,196,.7)); }
-  @keyframes draw { 0% { stroke-dashoffset:1400; } 55% { stroke-dashoffset:0; } 80%,100% { stroke-dashoffset:0; opacity:0; } }
-  .ping { fill:var(--gold); transform-box:fill-box; transform-origin:center; animation:ping 3.2s ease-out infinite; }
-  @keyframes ping { 0% { transform:scale(.6); opacity:1; } 70%,100% { transform:scale(2.4); opacity:0; } }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#idea">Skip to content</a>
 
 <header class="bar" id="bar">
-  <a class="brand" href="#top" aria-label="ATHENA, back to top"><img src="static/images/athena_logo.svg" alt="ATHENA"></a>
-  <nav aria-label="Sections">
+  <a class="brand" href="#top" aria-label="ATHENA, back to top"><img src="static/images/compass.svg" alt="">ATHENA</a>
+  <nav id="sections" aria-label="Sections">
     <a href="#idea"><span>01</span>Idea</a>
     <a href="#real"><span>02</span>Real robot</a>
     <a href="#episodes"><span>03</span>Episodes</a>
@@ -192,27 +29,15 @@
     <a href="#bibtex">BibTeX</a>
   </nav>
   <a class="cta" href="https://arxiv.org/abs/2612.27944">arXiv</a>
+  <button class="menu" aria-label="Menu" aria-controls="sections" aria-expanded="false"><span></span><span></span></button>
 </header>
 
 <div class="hero" id="top">
-  <svg class="map" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <pattern id="g" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#2a3150" stroke-width="1"/></pattern>
-      <radialGradient id="fade" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <mask id="m"><rect width="1440" height="760" fill="url(#fade)"/></mask>
-    </defs>
-    <g mask="url(#m)">
-      <rect width="1440" height="760" fill="url(#g)"/>
-      <path d="M120 600 L120 420 L420 420 L420 250 L760 250 L760 140 L1060 140 L1060 330 L1320 330 L1320 610 L860 610 L860 470 L520 470 L520 600 Z" fill="#232a45" opacity=".55"/>
-      <path class="trail" d="M160 560 C 220 470, 300 440, 400 430 S 470 300, 560 270 S 720 240, 760 200 S 940 160, 1010 190 S 1100 300, 1180 360"/>
-      <path class="trail b" d="M1280 580 C 1180 560, 1080 540, 980 560 S 860 520, 820 490 S 640 470, 560 520"/>
-      <circle class="ping" cx="1180" cy="360" r="7"/><circle class="ping" cx="560" cy="520" r="7" style="animation-delay:-1.6s"/>
-    </g>
-  </svg>
   <div class="inner">
+    <div class="intro">
     <div class="eyebrow">Amazon FAR &nbsp;·&nbsp; UMass Amherst &nbsp;·&nbsp; NYU</div>
-    <h1><img src="static/images/athena_logo.svg" alt="ATHENA"></h1>
-    <div class="subtitle">A Task-agnostic Harness for Embodied Navigation Agents</div>
+    <h1><img src="static/images/athena-route.svg" alt="ATHENA"></h1>
+    <div class="subtitle">A Task-agnostic Harness for<br> Embodied Navigation Agents</div>
     <div class="buttons">
       <a class="btn" href="https://arxiv.org/abs/2612.27944"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper</a>
       <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>BibTeX</a>
@@ -222,11 +47,15 @@
       <span>Shibo Zhao<sup>1</sup></span><span>Chuang Gan<sup>2</sup></span><span>Chen Feng<sup>1,3</sup></span><span>Yunsheng Tian<sup>1</sup></span>
     </div>
     <div class="affil"><span><sup>1</sup>Amazon FAR</span><span><sup>2</sup>UMass Amherst</span><span><sup>3</sup>NYU</span></div>
+    </div>
+    <a class="plate" href="#real" aria-label="See the Unitree G1 demonstration">
+      <img src="static/images/plate.png" alt="A humanoid follows a dashed route to an orange trash can." fetchpriority="high">
+    </a>
   </div>
 </div>
 
 <div class="film reveal on" id="video">
-  <div class="frame"><video src="static/videos/athena_promo.mp4" poster="static/images/promo_poster.jpg" controls playsinline preload="metadata" aria-label="ATHENA overview video, one minute, with narration"></video></div>
+  <div class="frame"><video src="static/videos/athena_edition.mp4" poster="static/images/athena-opening.jpg" controls playsinline preload="none" aria-label="ATHENA overview video, 53 seconds, with narration"></video></div>
 </div>
 
 <main id="main">
@@ -241,7 +70,7 @@
         <div class="tool pri"><h3>Primitives</h3><p>Fine control when the goal is right there, and the decision to stop.</p><span class="chip">action(a, …)</span><span class="chip">stop()</span></div>
       </div>
       <figure>
-        <img src="static/images/harness.jpg" alt="ATHENA overview: task description, VLM agent, perception tools, movement tools, top-down map and tool-call history" loading="lazy">
+        <img src="static/images/harness.jpg" width="1800" height="891" alt="ATHENA overview: task description, VLM agent, perception tools, movement tools, top-down map and tool-call history" loading="lazy">
         <figcaption>The same tools, map and decision loop serve instruction, object, image and multi-goal tasks; only the task description changes.</figcaption>
       </figure>
     </div>
@@ -253,7 +82,7 @@
     <div class="num reveal">02 &nbsp;— &nbsp;Real robot</div>
     <h2 class="reveal">The same harness runs on a Unitree G1 humanoid.</h2>
     <p class="lead reveal">Asked to find the orange trash can, it looks around first, heads through the door, rules out the blue and black bins, detects two candidates, walks up to the closer one and stops.</p>
-    <div class="clip reveal"><video data-auto src="static/videos/real_run.mp4" poster="static/images/real_run.jpg" muted loop playsinline preload="none" aria-label="Real-robot run: the G1 searches for the orange trash can"></video></div>
+    <div class="clip reveal"><video controls data-auto src="static/videos/real_run-focus.mp4" poster="static/images/real_run-focus.jpg" muted loop playsinline preload="none" aria-label="Real-robot run: the G1 searches for the orange trash can"></video></div>
     <div class="steps reveal"><b class="p">observe()</b>→<b class="m">move_to_frontier(F1)</b>→<b class="p">detect(trash can)</b>→<b class="m">move_to_object(O1)</b>→<b class="a">stop()</b>&nbsp; five tool calls, Claude Opus 5.5</div>
   </div>
 </section>
@@ -261,37 +90,45 @@
 <section id="episodes">
   <div class="wrap">
     <div class="num reveal">03 &nbsp;— &nbsp;Episodes</div>
-    <h2 class="reveal">Watch it choose its next move.</h2>
-    <p class="lead reveal">GPT-6-Astra episodes replayed from the run's own camera frames, with each tool call, the model's own reasoning, and the options it chose from at every move. Maps are simplified for display.</p>
-    <div class="grid">
-      <article class="ep reveal">
-        <video data-auto src="static/videos/hm3d.mp4" poster="static/images/hm3d.jpg" muted loop playsinline preload="none" aria-label="HM3D ObjectNav episode: find a bed"></video>
+    <h2 class="reveal">ATHENA <em>in action</em></h2>
+    <p class="lead reveal">Each replay shows what GPT-6-Astra saw, which options it considered and why it chose each tool. Maps are simplified for display.</p>
+    <div class="replays">
+      <div class="choices" role="group" aria-label="Choose an episode">
+        <button aria-pressed="true"><span>01</span><strong>Find a bed<small>HM3D ObjectNav v2</small></strong></button>
+        <button aria-pressed="false"><span>02</span><strong>Find a picture<small>HM3D-OVON</small></strong></button>
+        <button aria-pressed="false"><span>03</span><strong>Match a plant to a photo<small>Instance-ImageNav</small></strong></button>
+        <button aria-pressed="false"><span>04</span><strong>Visit three goals<small>GOAT-Bench</small></strong></button>
+      </div>
+      <div class="viewer" aria-live="polite">
+      <article class="ep">
+        <video controls data-auto src="static/videos/hm3d-focus.mp4" poster="static/images/hm3d-focus.jpg" muted loop playsinline preload="none" aria-label="HM3D ObjectNav episode: find a bed"></video>
         <div class="txt"><div class="k">Object search · HM3D ObjectNav v2</div>
           <h3>“Find a bed.”</h3>
           <div class="meta">Picks one of five frontiers, then the one bed candidate · SPL 0.81</div>
           <div class="steps"><b class="p">observe()</b>→<b class="m">move_to_frontier(F5)</b>→<b class="p">detect(bed)</b>→<b class="m">move_to_object(O1)</b>→<b class="a">stop()</b></div></div>
       </article>
-      <article class="ep reveal">
-        <video data-auto src="static/videos/ovon.mp4" poster="static/images/ovon.jpg" muted loop playsinline preload="none" aria-label="HM3D-OVON episode: find a picture"></video>
+      <article class="ep" hidden>
+        <video controls data-auto src="static/videos/ovon-focus.mp4" poster="static/images/ovon-focus.jpg" muted loop playsinline preload="none" aria-label="HM3D-OVON episode: find a picture"></video>
         <div class="txt"><div class="k">Open-vocabulary search · HM3D-OVON</div>
           <h3>“Find a picture.”</h3>
           <div class="meta">Four tool calls · SPL 0.86</div>
           <div class="steps"><b class="p">observe()</b>→<b class="p">detect(picture)</b>→<b class="m">move_to_object(O2)</b>→<b class="a">stop()</b></div></div>
       </article>
-      <article class="ep reveal">
-        <video data-auto src="static/videos/iin.mp4" poster="static/images/iin.jpg" muted loop playsinline preload="none" aria-label="Instance-ImageNav episode: the plant in the photo"></video>
+      <article class="ep" hidden>
+        <video controls data-auto src="static/videos/iin-focus.mp4" poster="static/images/iin-focus.jpg" muted loop playsinline preload="none" aria-label="Instance-ImageNav episode: the plant in the photo"></video>
         <div class="txt"><div class="k">Image goal · Instance-ImageNav</div>
           <h3>“The plant in this photo &mdash; this exact one.”</h3>
-          <div class="meta">62 steps · SPL 0.93</div>
+          <div class="meta">Eight tool calls · SPL 0.93</div>
           <div class="steps"><b class="p">observe()</b>→<b class="m">move_to_waypoint(W5)</b>→<b class="m">move_to_waypoint(W4)</b>→<b class="p">observe()</b>→<b class="m">move_to_waypoint(W5)</b>→<b class="p">detect(plant)</b>→<b class="m">move_to_object(O1)</b>→<b class="a">stop()</b></div></div>
       </article>
-      <article class="ep reveal">
-        <video data-auto src="static/videos/goat.mp4" poster="static/images/goat.jpg" muted loop playsinline preload="none" aria-label="GOAT-Bench episode: Christmas tree, nightstand, refrigerator"></video>
+      <article class="ep" hidden>
+        <video controls data-auto src="static/videos/goat-focus.mp4" poster="static/images/goat-focus.jpg" muted loop playsinline preload="none" aria-label="GOAT-Bench episode: Christmas tree, nightstand, refrigerator"></video>
         <div class="txt"><div class="k">Multi-goal · GOAT-Bench</div>
           <h3>Christmas tree → nightstand → refrigerator</h3>
           <div class="meta">Goals by category, description and image, in one house · SPL 1.00 / 0.77 / 0.78</div>
           <div class="steps"><b class="p">perceive</b><b class="m">move</b><b class="a">act</b>&nbsp; 17 calls, one map and memory</div></div>
       </article>
+      </div>
     </div>
   </div>
 </section>
@@ -306,7 +143,7 @@
         <!-- RADAR:BEGIN -->
 <svg class="radar-svg" viewBox="0 0 320 238" role="img" aria-labelledby="ra-t">
 <title id="ra-t">GPT-6-Astra: success rate on six benchmarks, ATHENA GOAT 73.0, R2R 86.0, OVON 66.0, HM3D v2 86.0, RxR 82.0, IIN 86.3</title>
-<defs><linearGradient id="ra-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B8BC4" stop-opacity=".30"/><stop offset="1" stop-color="#5FA89F" stop-opacity=".22"/></linearGradient></defs>
+<defs><linearGradient id="ra-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad83" stop-opacity=".30"/><stop offset="1" stop-color="#fa8f60" stop-opacity=".22"/></linearGradient></defs>
 <text class="rm" x="11" y="117" text-anchor="middle" transform="rotate(-90 11 117)">GPT-6-Astra</text>
 <polygon points="176.0,98.0 192.5,107.5 192.5,126.5 176.0,136.0 159.5,126.5 159.5,107.5" fill="none" stroke="#E4DED3" stroke-width=".8"/>
 <polygon points="176.0,79.0 208.9,98.0 208.9,136.0 176.0,155.0 143.1,136.0 143.1,98.0" fill="none" stroke="#E4DED3" stroke-width=".8"/>
@@ -318,16 +155,16 @@
 <line x1="176" y1="117" x2="176.0" y2="193.0" stroke="#ECE7DD" stroke-width=".8"/>
 <line x1="176" y1="117" x2="110.2" y2="155.0" stroke="#ECE7DD" stroke-width=".8"/>
 <line x1="176" y1="117" x2="110.2" y2="79.0" stroke="#ECE7DD" stroke-width=".8"/>
-<polygon class="s-mip" points="176.0,68.1 228.0,87.0 218.6,141.6 176.0,176.3 125.3,146.3 131.7,91.4" fill="none" stroke="#9AA2B6" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round"><title>MIP: GOAT 64.4, R2R 79.0, OVON 64.7, HM3D v2 78.0, RxR 77.0, IIN 67.3</title></polygon>
-<polygon class="s-supernav" points="176.0,69.4 226.7,87.7 218.1,141.3 176.0,174.0 128.0,144.7 129.3,90.1" fill="none" stroke="#C7A35A" stroke-width="1.4" stroke-dasharray="1.6 3" stroke-linejoin="round"><title>SuperNav: GOAT 62.6, R2R 77.0, OVON 64.0, HM3D v2 75.0, RxR 73.0, IIN 70.9</title></polygon>
-<polygon class="s-navharness" points="176.0,70.0 226.7,87.7 217.7,141.1 176.0,177.8 124.0,147.0 128.4,89.5" fill="none" stroke="#6FA9A1" stroke-width="1.4" stroke-dasharray="7 3 1.6 3" stroke-linejoin="round"><title>NavHarness: GOAT 61.9, R2R 77.0, OVON 63.3, HM3D v2 80.0, RxR 79.0, IIN 72.3</title></polygon>
-<polygon class="s-ours" points="176.0,61.5 232.6,84.3 219.4,142.1 176.0,182.4 122.0,148.2 119.2,84.2" fill="url(#ra-g)" stroke="#7A6A96" stroke-width="2.4" stroke-linejoin="round"/>
-<circle cx="176.0" cy="61.5" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, GOAT: 73.0% SR</title></circle>
-<circle cx="232.6" cy="84.3" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, R2R: 86.0% SR</title></circle>
-<circle cx="219.4" cy="142.1" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, OVON: 66.0% SR</title></circle>
-<circle cx="176.0" cy="182.4" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, HM3D v2: 86.0% SR</title></circle>
-<circle cx="122.0" cy="148.2" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, RxR: 82.0% SR</title></circle>
-<circle cx="119.2" cy="84.2" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, IIN: 86.3% SR</title></circle>
+<polygon class="s-mip" points="176.0,68.1 228.0,87.0 218.6,141.6 176.0,176.3 125.3,146.3 131.7,91.4" fill="none" stroke="#66798e" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round"><title>MIP: GOAT 64.4, R2R 79.0, OVON 64.7, HM3D v2 78.0, RxR 77.0, IIN 67.3</title></polygon>
+<polygon class="s-supernav" points="176.0,69.4 226.7,87.7 218.1,141.3 176.0,174.0 128.0,144.7 129.3,90.1" fill="none" stroke="#be923e" stroke-width="1.4" stroke-dasharray="1.6 3" stroke-linejoin="round"><title>SuperNav: GOAT 62.6, R2R 77.0, OVON 64.0, HM3D v2 75.0, RxR 73.0, IIN 70.9</title></polygon>
+<polygon class="s-navharness" points="176.0,70.0 226.7,87.7 217.7,141.1 176.0,177.8 124.0,147.0 128.4,89.5" fill="none" stroke="#42867b" stroke-width="1.4" stroke-dasharray="7 3 1.6 3" stroke-linejoin="round"><title>NavHarness: GOAT 61.9, R2R 77.0, OVON 63.3, HM3D v2 80.0, RxR 79.0, IIN 72.3</title></polygon>
+<polygon class="s-ours" points="176.0,61.5 232.6,84.3 219.4,142.1 176.0,182.4 122.0,148.2 119.2,84.2" fill="url(#ra-g)" stroke="#d64b20" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="176.0" cy="61.5" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, GOAT: 73.0% SR</title></circle>
+<circle cx="232.6" cy="84.3" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, R2R: 86.0% SR</title></circle>
+<circle cx="219.4" cy="142.1" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, OVON: 66.0% SR</title></circle>
+<circle cx="176.0" cy="182.4" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, HM3D v2: 86.0% SR</title></circle>
+<circle cx="122.0" cy="148.2" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, RxR: 82.0% SR</title></circle>
+<circle cx="119.2" cy="84.2" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, IIN: 86.3% SR</title></circle>
 <text class="ra" x="176.0" y="15.0" text-anchor="middle">GOAT</text>
 <text class="rv" x="176.0" y="28.0" text-anchor="middle">73.0</text>
 <text class="ra" x="257.4" y="68.0" text-anchor="start">R2R</text>
@@ -343,7 +180,7 @@
 </svg>
 <svg class="radar-svg" viewBox="0 0 320 238" role="img" aria-labelledby="rb-t">
 <title id="rb-t">Claude Opus 5: success rate on six benchmarks, ATHENA GOAT 69.4, R2R 67.0, OVON 62.7, HM3D v2 80.0, RxR 53.0, IIN 69.0</title>
-<defs><linearGradient id="rb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B8BC4" stop-opacity=".30"/><stop offset="1" stop-color="#5FA89F" stop-opacity=".22"/></linearGradient></defs>
+<defs><linearGradient id="rb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad83" stop-opacity=".30"/><stop offset="1" stop-color="#fa8f60" stop-opacity=".22"/></linearGradient></defs>
 <text class="rm" x="11" y="117" text-anchor="middle" transform="rotate(-90 11 117)">Claude Opus 5</text>
 <polygon points="176.0,98.0 192.5,107.5 192.5,126.5 176.0,136.0 159.5,126.5 159.5,107.5" fill="none" stroke="#E4DED3" stroke-width=".8"/>
 <polygon points="176.0,79.0 208.9,98.0 208.9,136.0 176.0,155.0 143.1,136.0 143.1,98.0" fill="none" stroke="#E4DED3" stroke-width=".8"/>
@@ -355,16 +192,16 @@
 <line x1="176" y1="117" x2="176.0" y2="193.0" stroke="#ECE7DD" stroke-width=".8"/>
 <line x1="176" y1="117" x2="110.2" y2="155.0" stroke="#ECE7DD" stroke-width=".8"/>
 <line x1="176" y1="117" x2="110.2" y2="79.0" stroke="#ECE7DD" stroke-width=".8"/>
-<polygon class="s-mip" points="176.0,89.9 215.5,94.2 207.4,135.1 176.0,171.7 149.7,132.2 157.8,106.5" fill="none" stroke="#9AA2B6" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round"><title>MIP: GOAT 35.6, R2R 60.0, OVON 47.7, HM3D v2 72.0, RxR 40.0, IIN 27.7</title></polygon>
-<polygon class="s-supernav" points="176.0,81.7 198.4,104.1 203.2,132.7 176.0,161.8 146.4,134.1 147.7,100.7" fill="none" stroke="#C7A35A" stroke-width="1.4" stroke-dasharray="1.6 3" stroke-linejoin="round"><title>SuperNav: GOAT 46.4, R2R 34.0, OVON 41.3, HM3D v2 59.0, RxR 45.0, IIN 43.0</title></polygon>
-<polygon class="s-navharness" points="176.0,86.4 210.2,97.2 207.1,135.0 176.0,161.1 148.4,133.0 159.7,107.6" fill="none" stroke="#6FA9A1" stroke-width="1.4" stroke-dasharray="7 3 1.6 3" stroke-linejoin="round"><title>NavHarness: GOAT 40.3, R2R 52.0, OVON 47.3, HM3D v2 58.0, RxR 42.0, IIN 24.7</title></polygon>
-<polygon class="s-ours" points="176.0,64.3 220.1,91.5 217.3,140.8 176.0,177.8 141.1,137.1 130.6,90.8" fill="url(#rb-g)" stroke="#7A6A96" stroke-width="2.4" stroke-linejoin="round"/>
-<circle cx="176.0" cy="64.3" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, GOAT: 69.4% SR</title></circle>
-<circle cx="220.1" cy="91.5" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, R2R: 67.0% SR</title></circle>
-<circle cx="217.3" cy="140.8" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, OVON: 62.7% SR</title></circle>
-<circle cx="176.0" cy="177.8" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, HM3D v2: 80.0% SR</title></circle>
-<circle cx="141.1" cy="137.1" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, RxR: 53.0% SR</title></circle>
-<circle cx="130.6" cy="90.8" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.4"><title>ATHENA, IIN: 69.0% SR</title></circle>
+<polygon class="s-mip" points="176.0,89.9 215.5,94.2 207.4,135.1 176.0,171.7 149.7,132.2 157.8,106.5" fill="none" stroke="#66798e" stroke-width="1.4" stroke-dasharray="5 3" stroke-linejoin="round"><title>MIP: GOAT 35.6, R2R 60.0, OVON 47.7, HM3D v2 72.0, RxR 40.0, IIN 27.7</title></polygon>
+<polygon class="s-supernav" points="176.0,81.7 198.4,104.1 203.2,132.7 176.0,161.8 146.4,134.1 147.7,100.7" fill="none" stroke="#be923e" stroke-width="1.4" stroke-dasharray="1.6 3" stroke-linejoin="round"><title>SuperNav: GOAT 46.4, R2R 34.0, OVON 41.3, HM3D v2 59.0, RxR 45.0, IIN 43.0</title></polygon>
+<polygon class="s-navharness" points="176.0,86.4 210.2,97.2 207.1,135.0 176.0,161.1 148.4,133.0 159.7,107.6" fill="none" stroke="#42867b" stroke-width="1.4" stroke-dasharray="7 3 1.6 3" stroke-linejoin="round"><title>NavHarness: GOAT 40.3, R2R 52.0, OVON 47.3, HM3D v2 58.0, RxR 42.0, IIN 24.7</title></polygon>
+<polygon class="s-ours" points="176.0,64.3 220.1,91.5 217.3,140.8 176.0,177.8 141.1,137.1 130.6,90.8" fill="url(#rb-g)" stroke="#d64b20" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="176.0" cy="64.3" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, GOAT: 69.4% SR</title></circle>
+<circle cx="220.1" cy="91.5" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, R2R: 67.0% SR</title></circle>
+<circle cx="217.3" cy="140.8" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, OVON: 62.7% SR</title></circle>
+<circle cx="176.0" cy="177.8" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, HM3D v2: 80.0% SR</title></circle>
+<circle cx="141.1" cy="137.1" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, RxR: 53.0% SR</title></circle>
+<circle cx="130.6" cy="90.8" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.4"><title>ATHENA, IIN: 69.0% SR</title></circle>
 <text class="ra" x="176.0" y="15.0" text-anchor="middle">GOAT</text>
 <text class="rv" x="176.0" y="28.0" text-anchor="middle">69.4</text>
 <text class="ra" x="257.4" y="68.0" text-anchor="start">R2R</text>
@@ -380,10 +217,10 @@
 </svg>
 <!-- RADAR:END -->
         <div class="legend" aria-hidden="true">
-          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#7A6A96" stroke-width="2.6"/><circle cx="14" cy="5" r="3.2" fill="#7A6A96" stroke="#fff" stroke-width="1.2"/></svg><b>ATHENA</b></span>
-          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#9AA2B6" stroke-width="1.6" stroke-dasharray="5 3"/></svg>MIP</span>
-          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#C7A35A" stroke-width="1.8" stroke-dasharray="1.6 3" stroke-linecap="round"/></svg>SuperNav</span>
-          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#6FA9A1" stroke-width="1.6" stroke-dasharray="7 3 1.6 3"/></svg>NavHarness</span>
+          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#d64b20" stroke-width="2.6"/><circle cx="14" cy="5" r="3.2" fill="#d64b20" stroke="#fff" stroke-width="1.2"/></svg><b>ATHENA</b></span>
+          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#66798e" stroke-width="1.6" stroke-dasharray="5 3"/></svg>MIP</span>
+          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#be923e" stroke-width="1.8" stroke-dasharray="1.6 3" stroke-linecap="round"/></svg>SuperNav</span>
+          <span><svg viewBox="0 0 28 10"><line x1="1" y1="5" x2="27" y2="5" stroke="#42867b" stroke-width="1.6" stroke-dasharray="7 3 1.6 3"/></svg>NavHarness</span>
         </div>
       </figure>
       <div class="finds">
@@ -413,36 +250,10 @@
 </section>
 
 <footer>
-  <img src="static/images/athena_logo.svg" alt="">
+  <img src="static/images/athena-route.svg" alt="">
   Amazon FAR &nbsp;·&nbsp; UMass Amherst &nbsp;·&nbsp; NYU
 </footer>
 
-<script>
-  // reveal on scroll
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-  // looping clips play only while on screen
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const vo = new IntersectionObserver(es => es.forEach(e => {
-    const v = e.target;
-    if (e.isIntersecting && !reduce) { v.play().catch(() => {}); } else { v.pause(); }
-  }), { threshold: .35 });
-  document.querySelectorAll('video[data-auto]').forEach(v => { if (reduce) v.controls = true; vo.observe(v); });
-  // top bar: solid after the hero, current section highlighted
-  const bar = document.getElementById('bar');
-  const onScroll = () => bar.classList.toggle('solid', scrollY > 80);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const links = [...document.querySelectorAll('.bar nav a')];
-  const so = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) so.observe(s); });
-  // BibTeX copy
-  document.getElementById('copy').addEventListener('click', async e => {
-    try { await navigator.clipboard.writeText(document.getElementById('bibtext').textContent); e.target.textContent = 'Copied'; }
-    catch { e.target.textContent = 'Select and copy'; }
-    setTimeout(() => e.target.textContent = 'Copy', 1600);
-  });
-</script>
+<script src="app.js"></script>
 </body>
 </html>

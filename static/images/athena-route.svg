@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 674 161" role="img" aria-label="ATHENA">
+  <title>ATHENA</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      .route{animation:flow 5s linear infinite}
+      @keyframes flow{to{stroke-dashoffset:-36}}
+    }
+  </style>
+  <defs>
+    <path id="A" d="M1 112 Q13 111 20 95 L59 3 H63 L107 102 Q111 111 122 112 V114 H75 V112 Q93 111 87 98 L54 23 24 95 Q16 112 37 112 V114 H1Z"/>
+    <path id="stem" d="M0 6H46V8Q32 8 32 18V102Q32 112 46 112V114H0V112Q14 112 14 102V18Q14 8 0 8Z"/>
+    <path id="star" d="M0-18C1-4 3-2 15 0C3 2 1 4 0 18C-1 4-3 2-15 0C-3-2-1-4 0-18Z"/>
+  </defs>
+  <g fill="#152c46">
+    <use href="#A"/>
+    <path d="M102 2Q105 6 115 6H189Q199 6 202 2H204L207 37H205Q199 10 174 10H161V100Q161 111 178 112V114H126V112Q143 111 143 100V10H130Q105 10 99 37H97L100 2Z"/>
+    <use href="#stem" x="212"/>
+    <use href="#stem" x="284"/>
+    <path d="M235 59C255 42 289 67 307 52V56C287 75 254 50 235 63Z"/>
+    <path d="M339 6H426L430 35H428Q422 10 398 10H371V56H387Q405 56 406 38H408V79H406Q405 60 387 60H371V101Q371 110 382 110H400Q423 110 434 81H436L429 114H339V112Q353 112 353 102V18Q353 8 339 8Z"/>
+    <path d="M439 6H471L542 88V27Q542 9 524 8V6H563V8Q547 9 547 27V117H544L460 20V93Q460 111 479 112V114H439V112Q455 111 455 93V19Q449 9 439 8Z"/>
+    <use href="#A" x="551"/>
+  </g>
+  <g fill="#ec481d">
+    <circle cx="53" cy="79" r="7"/>
+    <path class="route" d="M53 92C55 137 153 155 251 143S393 138 438 143S598 147 604 102" stroke="#e44b20" stroke-width="2.3" stroke-dasharray="7 5" fill="none"/>
+    <use href="#star" x="604" y="79"/>
+  </g>
+</svg>
